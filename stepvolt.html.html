@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StepVolt | Smart Energy Enterprise</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --step-glow: #00d2ff;
+            --dark-navy: #000c1a;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --border-glow: rgba(0, 210, 255, 0.3);
+            --graph-lime: #c5d9a5; 
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; scroll-behavior: smooth; }
+        
+        body { 
+            background: linear-gradient(rgba(0, 12, 26, 0.9), rgba(0, 12, 26, 0.95)), 
+                        url('https://images.unsplash.com/photo-1513828583688-c52646db42da?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-attachment: fixed;
+            color: white; 
+            overflow-x: hidden;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(0, 12, 26, 0.2);
+            backdrop-filter: blur(15px);
+        }
+        .logo { font-size: 1.8rem; font-weight: 900; color: var(--step-glow); letter-spacing: 1px; }
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-links a { text-decoration: none; color: white; font-weight: 700; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; transition: 0.3s; }
+        .nav-links a:hover { opacity: 1; color: var(--step-glow); }
+        .order-btn {
+            border: 2px solid var(--step-glow);
+            padding: 10px 25px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            transition: 0.3s;
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.3);
+        }
+        .order-btn:hover { background: var(--step-glow); color: black; }
+
+        section { padding: 100px 10%; border-bottom: 1px solid rgba(255,255,255,0.1); position: relative; }
+        .section-title { font-size: 3.5rem; text-align: center; margin-bottom: 60px; color: white; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 20px rgba(0, 210, 255, 0.5); }
+
+        /* --- HERO --- */
+        .hero { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: radial-gradient(circle, rgba(0, 210, 255, 0.1) 0%, transparent 70%); }
+        .hero h1 { font-size: 6.5rem; font-weight: 900; margin-bottom: 10px; text-shadow: 0 0 30px rgba(0, 210, 255, 0.6); }
+        .leader-badge { background: rgba(255, 255, 255, 0.08); padding: 18px 50px; border-radius: 60px; border: 2px solid var(--step-glow); font-size: 1.3rem; margin-top: 30px; backdrop-filter: blur(5px); }
+
+        /* --- GRID HELPERS --- */
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; }
+        .glass-card { background: var(--glass-bg); padding: 40px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px); transition: 0.3s; }
+        .glass-card:hover { border-color: var(--step-glow); transform: translateY(-5px); }
+
+        /* --- VISION --- */
+        .vision-flex { display: flex; gap: 50px; align-items: center; }
+        .vision-text { flex: 1.4; }
+        .vision-text h3 { color: var(--step-glow); font-size: 1.8rem; margin: 20px 0 10px; }
+        .convenience-card { flex: 1; background: rgba(0, 210, 255, 0.05); padding: 40px; border-radius: 30px; border: 1px solid var(--border-glow); }
+
+        /* --- HOW IT WORKS --- */
+        .how-card { text-align: center; }
+        .how-card i { font-size: 3.5rem; color: var(--step-glow); margin-bottom: 25px; display: block; }
+
+        /* --- PROTOTYPE --- */
+        .proto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .proto-card img { width: 100%; height: 400px; object-fit: cover; border-radius: 20px; border: 1px solid var(--step-glow); margin-bottom: 15px; }
+
+        /* --- USP --- */
+        .usp-bg { background: linear-gradient(rgba(0, 12, 26, 0.8), rgba(0, 12, 26, 0.8)), url('https://images.unsplash.com/photo-1517733925047-483102d18977?q=80&w=2070&auto=format&fit=crop'); background-size: cover; padding: 60px; border-radius: 40px; border: 1px solid var(--border-glow); }
+        .usp-card { text-align: center; padding: 30px; background: rgba(255,255,255,0.03); border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); }
+        .usp-card i { font-size: 2.5rem; color: var(--step-glow); margin-bottom: 15px; }
+
+        /* --- SOLUTIONS --- */
+        .solution-card { position: relative; padding: 50px 40px; border-radius: 40px; }
+        .popular-badge { position: absolute; top: 25px; right: 30px; background: white; color: black; padding: 5px 15px; border-radius: 20px; font-size: 0.7rem; font-weight: 900; text-transform: uppercase; }
+        .solution-price { font-size: 2.5rem; font-weight: 800; margin: 20px 0; }
+        .features-list { list-style: none; margin-bottom: 30px; }
+        .features-list li { margin-bottom: 15px; display: flex; align-items: center; gap: 12px; }
+        .features-list i { color: var(--step-glow); }
+        .sol-btn { display: block; width: 100%; padding: 15px; border-radius: 15px; text-align: center; text-decoration: none; font-weight: 800; text-transform: uppercase; transition: 0.3s; }
+        .btn-filled { background: white; color: black; }
+        .btn-border { border: 2px solid white; color: white; }
+        .btn-border:hover { background: white; color: black; }
+
+        /* --- MARKETING --- */
+        .marketing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .strat-item { display: flex; gap: 20px; padding: 25px; background: rgba(255,255,255,0.03); border-radius: 20px; }
+        .strat-item i { color: var(--graph-lime); font-size: 1.8rem; }
+
+        /* --- LIVE GRAPH --- */
+        .demo-box { background: #0d1a2d; padding: 50px; border-radius: 40px; display: grid; grid-template-columns: 1fr 1.6fr; gap: 50px; align-items: center; }
+        .yield-val { font-size: 7rem; font-weight: 900; color: var(--graph-lime); line-height: 1; }
+        .simulate-btn { background: var(--graph-lime); color: #000; padding: 20px 45px; border-radius: 60px; font-weight: 800; border: none; cursor: pointer; text-transform: uppercase; display: flex; gap: 10px; align-items: center; }
+
+        /* --- TEAM --- */
+        .team-lead { background: rgba(0, 210, 255, 0.05); padding: 50px; border-radius: 40px; text-align: center; border: 2px solid var(--step-glow); margin-bottom: 40px; }
+        .role-tag { color: var(--step-glow); font-size: 0.8rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+        .roll-no { display: block; font-size: 0.95rem; opacity: 0.6; font-family: monospace; margin: 5px 0 15px; letter-spacing: 1px; }
+        .dept-tag { display: block; font-size: 1.1rem; color: var(--graph-lime); font-weight: 700; margin-bottom: 20px; letter-spacing: 1px; }
+
+        footer { text-align: center; padding: 100px; background: rgba(0,0,0,0.8); border-top: 4px solid var(--step-glow); }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">STEPVOLT ⚡</div>
+        <div class="nav-links">
+            <a href="#vision">Vision</a>
+            <a href="#how">How it Works</a>
+            <a href="#solutions">Solutions</a>
+            <a href="#team">Team</a>
+            <a href="#solutions" class="order-btn">Order Now</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1>StepVolt ⚡</h1>
+        <p>Harnessing Every Step for a Greener Tomorrow</p>
+        <p style="opacity: 0.6; margin-top: 10px;">Green International University Lahore</p>
+        <div class="leader-badge">GROUP LEADER: Abiha Iftikhar</div>
+    </header>
+
+    <!-- 1. VISION & PURPOSE -->
+    <section id="vision">
+        <h2 class="section-title">Vision & Purpose</h2>
+        <div class="vision-flex">
+            <div class="vision-text">
+                <h3>The Energy Gap</h3>
+                <p>As urban density increases, the demand for sustainable power grows. Traditional renewables like solar are often restricted by weather and space.</p>
+                <h3>The Opportunity</h3>
+                <p>Every day, thousands of students walk through the halls of GIU, creating a massive reservoir of untapped kinetic energy.</p>
+            </div>
+            <div class="convenience-card glass-card">
+                <h4><i class="fas fa-leaf" style="color:var(--graph-lime)"></i> The Convenience Factor</h4>
+                <p style="margin-top:15px; line-height: 1.6;">StepVolt requires zero lifestyle changes. It is an "invisible" infrastructure upgrade that works 24/7 indoors, creating a self-sustaining ecosystem.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. HOW IT WORKS -->
+    <section id="how">
+        <h2 class="section-title">How It Works</h2>
+        <div class="grid-3">
+            <div class="how-card glass-card">
+                <i class="fas fa-shoe-prints"></i>
+                <h4>1. Footstep Pressure</h4>
+                <p>Mechanical stress is applied to piezoelectric crystals embedded within the tile with every single footfall.</p>
+            </div>
+            <div class="how-card glass-card">
+                <i class="fas fa-bolt"></i>
+                <h4>2. Energy Conversion</h4>
+                <p>Raw AC charge is captured and passed through a bridge rectifier to become stable, usable DC power.</p>
+            </div>
+            <div class="how-card glass-card">
+                <i class="fas fa-battery-full"></i>
+                <h4>3. Storage & Use</h4>
+                <p>Electricity is stored in lithium modules or used to power smart LED grids and campus IoT sensors.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. PHYSICAL PROTOTYPE -->
+    <section id="prototype">
+        <h2 class="section-title">Physical Prototype</h2>
+        <div class="proto-grid">
+            <div class="proto-card glass-card">
+                <img src="https://i.postimg.cc/wBs4S5tb/IMG-20260423-225801.jpg">
+                <h4>Front View / Surface Design</h4>
+            </div>
+            <div class="proto-card glass-card">
+                <img src="https://i.postimg.cc/yNBSHsWV/IMG-20260423-230318.jpg">
+                <h4>Internal Circuitry & Sensors</h4>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. TECHNICAL FRAMEWORK -->
+    <section id="technical">
+        <h2 class="section-title">Technical Framework</h2>
+        <div class="grid-3">
+            <div class="glass-card">
+                <i class="fas fa-microchip" style="color:var(--step-glow); font-size: 2rem; margin-bottom: 20px; display: block;"></i>
+                <h4>Piezoelectric Core</h4>
+                <p>High-sensitivity PZT crystals react to mechanical stress, generating high-voltage AC pulses.</p>
+            </div>
+            <div class="glass-card">
+                <i class="fas fa-plug" style="color:var(--step-glow); font-size: 2rem; margin-bottom: 20px; display: block;"></i>
+                <h4>Power Conditioning</h4>
+                <p>Integrated rectifiers and capacitors smooth energy into stable DC current for electronic storage.</p>
+            </div>
+            <div class="glass-card">
+                <i class="fas fa-wifi" style="color:var(--step-glow); font-size: 2rem; margin-bottom: 20px; display: block;"></i>
+                <h4>IoT Dashboard</h4>
+                <p>Real-time data transmission allows managers to track traffic and energy yield via a smart interface.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. THE STEPVOLT EDGE (USP) -->
+    <section id="usp">
+        <div class="usp-bg">
+            <h2 class="section-title" style="margin-bottom: 40px;">The StepVolt Edge</h2>
+            <div class="grid-3">
+                <div class="usp-card">
+                    <i class="fas fa-bolt"></i>
+                    <h4>Passive Power</h4>
+                    <p>No effort needed. Energy is generated through natural movement.</p>
+                </div>
+                <div class="usp-card">
+                    <i class="fas fa-cloud-sun"></i>
+                    <h4>Weather Proof</h4>
+                    <p>Unlike solar, StepVolt works 24/7 indoors regardless of weather.</p>
+                </div>
+                <div class="usp-card">
+                    <i class="fas fa-microchip"></i>
+                    <h4>Smart Data</h4>
+                    <p>Double functions as a foot-traffic sensor for building analytics.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. ENTERPRISE SOLUTIONS -->
+    <section id="solutions">
+        <h2 class="section-title">Enterprise Solutions</h2>
+        <div class="grid-3">
+            <div class="solution-card glass-card">
+                <div class="popular-badge">Popular</div>
+                <h3>StepVolt Solo</h3>
+                <div class="solution-price">PKR 8,500 <span>/ tile</span></div>
+                <ul class="features-list">
+                    <li><i class="fas fa-bolt"></i> 5W Peak Power</li>
+                    <li><i class="fas fa-shield-alt"></i> Carbon Fiber Case</li>
+                    <li><i class="fas fa-bluetooth"></i> Bluetooth Data</li>
+                </ul>
+                <a href="#" class="sol-btn btn-filled">PRE-ORDER NOW</a>
+            </div>
+            <div class="solution-card glass-card">
+                <h3>StepVolt Nexus</h3>
+                <div class="solution-price">PKR 80,000 <span>/ 10-pack</span></div>
+                <ul class="features-list">
+                    <li><i class="fas fa-microchip"></i> Power Hub</li>
+                    <li><i class="fas fa-cloud"></i> Cloud Analytics</li>
+                    <li><i class="fas fa-tools"></i> 5-Year Warranty</li>
+                </ul>
+                <a href="#" class="sol-btn btn-border">REQUEST QUOTE</a>
+            </div>
+            <div class="solution-card glass-card">
+                <h3>Custom Install</h3>
+                <div class="solution-price">Contact Us</div>
+                <ul class="features-list">
+                    <li><i class="fas fa-university"></i> Campus Integration</li>
+                    <li><i class="fas fa-mobile-alt"></i> Reward App</li>
+                    <li><i class="fas fa-network-wired"></i> Smart Grid</li>
+                </ul>
+                <a href="#" class="sol-btn btn-border">CONSULT AN EXPERT</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. MARKETING STRATEGY -->
+    <section id="marketing">
+        <h2 class="section-title">Marketing Strategy</h2>
+        <div class="marketing-grid">
+            <div class="strat-item">
+                <i class="fas fa-medal"></i>
+                <div><strong>Campus Leaderboard</strong><p>Real-time department energy contests.</p></div>
+            </div>
+            <div class="strat-item">
+                <i class="fas fa-hashtag"></i>
+                <div><strong>#MyStepMatters</strong><p>Social media engagement and AR filters.</p></div>
+            </div>
+            <div class="strat-item">
+                <i class="fas fa-mobile-alt"></i>
+                <div><strong>The StepVolt App</strong><p>Trade points for cafe or library discounts.</p></div>
+            </div>
+            <div class="strat-item">
+                <i class="fas fa-map-marked-alt"></i>
+                <div><strong>Energy Corridors</strong><p>Highly branded educational halls.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. LIVE GENERATION GRAPH -->
+    <section id="demo">
+        <h2 class="section-title">Live Generation</h2>
+        <div class="demo-box">
+            <div>
+                <div class="yield-val" id="val">308.88</div>
+                <p style="margin-bottom: 35px; opacity: 0.8; letter-spacing: 2px;">WATTS (W)</p>
+                <button class="simulate-btn" onclick="simulate()">
+                    STIMULATE FOOTSTEP <i class="fas fa-walking"></i>
+                </button>
+            </div>
+            <div style="height: 350px;"><canvas id="liveChart"></canvas></div>
+        </div>
+    </section>
+
+    <!-- 9. PROJECT TEAM -->
+    <section id="team">
+        <h2 class="section-title">Project Team</h2>
+        <div class="team-lead">
+            <span class="dept-tag">BS Dermatology Technology Department</span>
+            <h3 style="font-size: 2.8rem;">Abiha Iftikhar</h3>
+            <span class="roll-no">Roll No: BSDT-GIU-SP25-017</span>
+            <span class="role-tag">TEAM LEAD & TECHNICAL OVERSEER</span>
+            <p style="margin-top: 15px; opacity: 0.9;">Directs the enterprise vision and GIU sustainability standards.</p>
+        </div>
+        <div class="grid-2">
+            <div class="glass-card" style="text-align: center;">
+                <span class="role-tag">DESIGN LEAD</span>
+                <h4 style="font-size: 1.8rem; margin-top: 10px;">Affaf Mansoor</h4>
+                <span class="roll-no">Roll No: BSDT-GIU-SP25-37</span>
+                <p style="opacity: 0.9;">Physical aesthetics and hardware interface identity.</p>
+            </div>
+            <div class="glass-card" style="text-align: center;">
+                <span class="role-tag">TECHNICAL HEAD</span>
+                <h4 style="font-size: 1.8rem; margin-top: 10px;">Fareeza Asim</h4>
+                <span class="roll-no">Roll No: BSDT-GIU-SP25-21</span>
+                <p style="opacity: 0.9;">Electrical framework and storage integration.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <h2>Green International University</h2>
+        <p>BS Dermatology • 3rd Semester</p>
+        <p style="margin-top: 40px; font-size: 0.8rem; opacity: 0.4;">&copy; 2026 StepVolt Development Group</p>
+    </footer>
+
+    <script>
+        let watts = 308.88; 
+        const ctx = document.getElementById('liveChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
+                datasets: [{
+                    data: [3.5, 6.8, 5.1, 5.0, 6.5, 5.4, 5.0, 3.8, 4.2, 6.2], 
+                    borderColor: '#c5d9a5',
+                    borderWidth: 4,
+                    tension: 0.4,
+                    fill: false
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+
+        function simulate() {
+            watts = (parseFloat(watts) + (Math.random() * 1.5)).toFixed(2);
+            document.getElementById('val').innerText = watts;
+            chart.data.datasets[0].data.shift();
+            chart.data.datasets[0].data.push((Math.random() * 4 + 2.5).toFixed(1));
+            chart.update();
+        }
+    </script>
+</body>
+</html>
